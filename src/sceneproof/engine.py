@@ -5,6 +5,7 @@ from .constraints import verify
 from .ledger import Ledger, ApprovalGate, ApprovalRequired
 from .models import Intervention, Report
 from .scene import apply
+from .edits import approval_scope, proposal
 
 class Engine:
     def __init__(self):
@@ -17,9 +18,10 @@ class Engine:
         self.ledger.append("verified", {"scene": scene.fingerprint(), "score": base.score, "feasible": base.feasible})
         report = Report(baseline=base)
         if intervention is not None:
-            key = f"{scene.fingerprint()}:{intervention.action}:{intervention.object_id}"
-            if intervention.sensitive:
-                if approver:
+            intervention = proposal(scene, intervention)
+            key = approval_scope(scene, intervention)
+            if key is not None:
+                if isinstance(approver, str) and approver.strip() and type(approved) is bool:
                     self.gate.decide(key, approver, approved)
                 state = self.gate.request(key, True)
                 report.approvals.append({"key": key, "state": state})

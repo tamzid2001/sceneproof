@@ -33,7 +33,7 @@ the product.
 ## Run it (no keys, no install friction)
 
 ```bash
-python3 -m pytest -q                      # 16 tests, offline
+python3 -m pytest -q                      # offline test suite
 PYTHONPATH=src python3 -m sceneproof demo # CLI proof in your terminal
 PYTHONPATH=src python3 -m sceneproof.web --port 8000   # → http://127.0.0.1:8000
 # or: pip install . && sceneproof demo
@@ -100,3 +100,11 @@ Upload a scene JSON file in the browser, or send a document with `id` and
 `kind` and normalized rectangle `x`, `y`, `w`, `h`. To verify it through
 `POST /api/run`, supply the returned scene under `scene` in place of a seed.
 Both responses include the scene fingerprint and its provenance.
+
+## Offline spatial review
+
+Run `PYTHONPATH=src python -m sceneproof inspect examples/scene.json` to inspect contact paths, occupied area, empty space, evidence and a text map. Supply `--compare other.json` to attribute changes in the verdict. Neither command contacts a provider. The Python modules also cover arrangement, idealized load examples, spatial descriptions, uncertainty bounds and proposal checks.
+
+[User guide](docs/INSPECTION.md) · [Investigation](docs/analysis/SYSTEM.md) · [Models](docs/analysis/MODELS.md) · [Requirements](docs/analysis/REQUIREMENTS.md)
+
+A counterfactual CLI command now returns status 1 if its resulting scene is infeasible. Previously it used the starting scene. Sensitive approvals cover the exact proposal and object kind from the scene.

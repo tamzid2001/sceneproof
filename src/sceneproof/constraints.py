@@ -35,22 +35,28 @@ def _support(s: Scene):
                                  f"{o.id} centre of mass falls outside its support"))
     return out
 
+def _stack_path(s, o, memo=None):
+    """Find a longest strictly descending support witness, even at a bridge."""
+    if memo is None:
+        memo = {}
+    if o.id not in memo:
+        paths = [] if o.y <= EPS else [
+            _stack_path(s, p, memo) for p in _supporters(s, o) if p.y < o.y
+        ]
+        suffix = max(paths, key=lambda path: (len(path), path), default=())
+        memo[o.id] = (o.id, *suffix)
+    return memo[o.id]
+
+
 def _orphaned(s: Scene):
-    """Objects whose only supporter was removed are caught by _support; this flags
-    tall stacks (>3) as a stability risk worth a human look."""
     out = []
+    memo = {}
     for o in s.objects:
-        depth, cur = 0, o
-        seen = set()
-        while cur.y > EPS and cur.id not in seen:
-            seen.add(cur.id)
-            sup = _supporters(s, cur)
-            if not sup: break
-            cur, depth = sup[0], depth + 1
-            if depth > 3:
-                out.append(Violation("tall_stack", (o.id,), 0.4, f"{o.id} sits on a stack of depth {depth}"))
-                break
+        depth = len(_stack_path(s, o, memo)) - 1
+        if depth > 3:
+            out.append(Violation("tall_stack", (o.id,), 0.4, f"{o.id} sits on a stack of depth {depth}"))
     return out
+
 
 CHECKS = {"out_of_bounds": _bounds, "interpenetration": _interpenetration,
           "unsupported": _support, "stack_stability": _orphaned}
